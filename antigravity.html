@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antigravity × Claude Code 導入ガイド</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+      background: #0f0f0f;
+      color: #e8e8e8;
+      line-height: 1.8;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0d1b2a 0%, #1b2838 50%, #0a3d62 100%);
+      padding: 80px 20px;
+      text-align: center;
+      border-bottom: 1px solid #222;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: #4fc3f7;
+      color: #000;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 14px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: #4fc3f7; }
+    .hero p {
+      font-size: 18px;
+      color: #aaa;
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+    .hero .logos {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .hero .logo-badge {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .hero .logo-badge .sub { font-size: 11px; color: #888; font-weight: normal; margin-top: 2px; }
+    .hero .flow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .hero .flow-item {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 8px 16px;
+      border-radius: 8px;
+    }
+    .hero .flow-arrow { color: #4fc3f7; font-size: 18px; }
+
+    /* Container */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 60px 20px;
+    }
+
+    /* Section */
+    .section { margin-bottom: 64px; }
+    .section-label {
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #4fc3f7;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section h2 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 24px;
+    }
+
+    /* Steps */
+    .steps { display: flex; flex-direction: column; gap: 24px; }
+    .step {
+      display: flex;
+      gap: 20px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.2s;
+    }
+    .step:hover { border-color: #4fc3f744; }
+    .step-num {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      background: #4fc3f7;
+      color: #000;
+      font-weight: 900;
+      font-size: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-body { flex: 1; }
+    .step-body h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .step-body p { color: #aaa; font-size: 15px; }
+    .step-body .note {
+      margin-top: 12px;
+      background: #111;
+      border-left: 3px solid #4fc3f7;
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: #ccc;
+      line-height: 1.8;
+    }
+    .step-body .sub-steps {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sub-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 14px;
+      color: #ccc;
+    }
+    .sub-step .sub-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      background: #1e3a4a;
+      border: 1px solid #4fc3f744;
+      color: #4fc3f7;
+      font-weight: bold;
+      font-size: 12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* Code block */
+    .code-block {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+    .code-block .code-header {
+      background: #1e1e1e;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: #888;
+      border-bottom: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .code-block .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .code-block .dot.red { background: #ff5f57; }
+    .code-block .dot.yellow { background: #febc2e; }
+    .code-block .dot.green { background: #28c840; }
+    .code-block pre {
+      padding: 20px;
+      font-family: 'SF Mono', 'Menlo', monospace;
+      font-size: 14px;
+      color: #e8e8e8;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+    .code-block pre .comment { color: #6a9955; }
+    .code-block pre .cmd { color: #4ec9b0; }
+    .code-block pre .str { color: #ce9178; }
+
+    /* Requirement cards */
+    .req-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .req-card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .req-card .icon { font-size: 32px; margin-bottom: 12px; }
+    .req-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .req-card p { font-size: 13px; color: #888; line-height: 1.7; }
+    .req-card a { color: #4fc3f7; text-decoration: none; }
+    .req-card a:hover { text-decoration: underline; }
+    .req-card .tag {
+      display: inline-block;
+      margin-top: 8px;
+      background: #1e3a4a;
+      color: #4fc3f7;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 20px;
+    }
+    .req-card .tag.free { background: #1a3a1a; color: #4caf50; }
+
+    /* Tip box */
+    .tip {
+      background: #1a1f2e;
+      border: 1px solid #2a3a5e;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 24px 0;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .tip .tip-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+    .tip p { font-size: 14px; color: #aac; line-height: 1.7; }
+    .tip strong { color: #7ab; }
+    .tip a { color: #4fc3f7; text-decoration: none; }
+
+    /* Warning box */
+    .warning {
+      background: #1f1a0e;
+      border: 1px solid #5e3a00;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 24px 0;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .warning .warn-icon { font-size: 22px; flex-shrink: 0; }
+    .warning p { font-size: 14px; color: #ccaa88; line-height: 1.7; }
+
+    /* Success box */
+    .success {
+      background: #0f1f0f;
+      border: 1px solid #1a5c1a;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 24px 0;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .success .success-icon { font-size: 22px; flex-shrink: 0; }
+    .success p { font-size: 14px; color: #88cc88; line-height: 1.7; }
+
+    /* Plan table */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .plan-card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    .plan-card.recommend { border-color: #4fc3f755; background: #1a2530; }
+    .plan-card .plan-name { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .plan-card .plan-price {
+      font-size: 28px;
+      font-weight: 900;
+      color: #4fc3f7;
+      margin-bottom: 4px;
+    }
+    .plan-card .plan-sub { font-size: 12px; color: #666; margin-bottom: 16px; }
+    .plan-card ul {
+      list-style: none;
+      font-size: 13px;
+      color: #aaa;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plan-card ul li::before { content: '✓ '; color: #4fc3f7; }
+    .plan-badge {
+      display: inline-block;
+      background: #4fc3f7;
+      color: #000;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    /* Feature list */
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      color: #ccc;
+    }
+    .feature-list li::before {
+      content: '✓';
+      color: #4fc3f7;
+      font-weight: bold;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid #1e1e1e;
+      margin: 48px 0;
+    }
+
+    /* OS select */
+    .os-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .os-card {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .os-card .os-icon { font-size: 28px; margin-bottom: 6px; }
+    .os-card .os-name { font-weight: 700; margin-bottom: 4px; }
+    .os-card .os-req { font-size: 11px; color: #666; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: #444;
+      font-size: 13px;
+      border-top: 1px solid #1a1a1a;
+    }
+
+    code {
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-family: 'SF Mono', 'Menlo', monospace;
+      font-size: 13px;
+      color: #4fc3f7;
+    }
+
+    a { color: #4fc3f7; }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="badge">SETUP GUIDE</div>
+  <h1>Antigravity × <span>Claude Code</span><br>導入ガイド</h1>
+  <p>Google製の次世代AIエディタ「Antigravity」にClaude Codeを組み合わせて、日本語で話しかけるだけでアプリが作れる環境を構築しましょう。</p>
+  <div class="logos">
+    <div class="logo-badge">Antigravity<div class="sub">Google製 AIエディタ</div></div>
+    <div class="flow-arrow">×</div>
+    <div class="logo-badge">Claude Code<div class="sub">Anthropic製 AI</div></div>
+  </div>
+  <div class="flow">
+    <div class="flow-item">Antigravityをインストール</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item">Claude Code拡張機能を追加</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item">日本語で開発スタート</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- What is Antigravity -->
+  <div class="section">
+    <div class="section-label">Antigravityとは</div>
+    <h2>AIがコードを書いて、あなたが監督する新しい開発スタイル</h2>
+    <ul class="feature-list">
+      <li>Googleが2025年11月にリリースした「エージェント型IDE」。VS Codeに似た使い勝手</li>
+      <li>AIエージェントが自律的にコードを書き、ファイルを作り、ターミナルも操作する</li>
+      <li>「このアプリを作って」と日本語で頼むだけで、AIが設計から実装まで進めてくれる</li>
+      <li>デフォルトはGeminiだが、Claude Code拡張機能を追加するとClaudeが使える</li>
+      <li>Antigravity本体は無料。Claude Codeの利用にはClaudeアカウントが必要</li>
+    </ul>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Requirements -->
+  <div class="section">
+    <div class="section-label">STEP 0</div>
+    <h2>準備するもの</h2>
+    <div class="req-grid">
+      <div class="req-card">
+        <div class="icon">🖥️</div>
+        <h3>対応OS</h3>
+        <p>Mac（macOS 12以上）、Windows 10以上（64bit）、Linux（glibc 2.28以上）に対応しています。</p>
+        <span class="tag free">無料</span>
+      </div>
+      <div class="req-card">
+        <div class="icon">🔵</div>
+        <h3>Google アカウント</h3>
+        <p>Antigravityのログインに使います。<strong>個人のGmailアカウント</strong>のみ対応。Google Workspaceアカウントは使用不可。</p>
+        <span class="tag free">無料</span>
+      </div>
+      <div class="req-card">
+        <div class="icon">🤖</div>
+        <h3>Claude アカウント</h3>
+        <p>Claude Codeの利用に必要です。<br>
+          <a href="https://claude.ai" target="_blank">claude.ai</a> でアカウントを作成してください。無料プランから始められます。</p>
+        <span class="tag free">無料〜</span>
+      </div>
+    </div>
+
+    <div class="tip">
+      <div class="tip-icon">💡</div>
+      <p><strong>Claudeのプランについて：</strong>無料プランでも使えますが、使用量に制限があります。本格的に使うなら <strong>Claude Pro（月$20）</strong> または <strong>Max（月$100〜）</strong> がおすすめです。</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Setup steps -->
+  <div class="section">
+    <div class="section-label">STEP 1〜4</div>
+    <h2>セットアップ手順</h2>
+    <div class="steps">
+
+      <!-- Step 1 -->
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>Antigravity をダウンロードしてインストールする</h3>
+          <p>公式サイトからご自身のOSに合ったインストーラをダウンロードします。</p>
+
+          <div class="os-grid">
+            <div class="os-card">
+              <div class="os-icon">🍎</div>
+              <div class="os-name">Mac</div>
+              <div class="os-req">macOS 12以上</div>
+            </div>
+            <div class="os-card">
+              <div class="os-icon">🪟</div>
+              <div class="os-name">Windows</div>
+              <div class="os-req">Windows 10以上（64bit）</div>
+            </div>
+            <div class="os-card">
+              <div class="os-icon">🐧</div>
+              <div class="os-name">Linux</div>
+              <div class="os-req">glibc 2.28以上</div>
+            </div>
+          </div>
+
+          <div class="note">
+            <strong>ダウンロード先：</strong>
+            <a href="https://antigravity.google/download" target="_blank" style="color:#4fc3f7;">antigravity.google/download</a><br><br>
+            <strong>Macの場合はHomebrewでもインストールできます：</strong><br>
+            <code style="background:none;border:none;padding:0;color:#4ec9b0;">brew install --cask google-antigravity</code>
+          </div>
+
+          <div class="sub-steps">
+            <div class="sub-step">
+              <div class="sub-num">1</div>
+              <div>ダウンロードしたファイルを開いてインストールを開始する</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">2</div>
+              <div>インストール先はデフォルトのままでOK。「次へ」をクリックして進む</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">3</div>
+              <div>（Windows）「エクスプローラーのコンテキストメニューに追加する」にチェックを入れると便利</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">4</div>
+              <div>インストール完了後、アプリを起動する</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>初期設定を行う</h3>
+          <p>初回起動時にいくつかの設定を聞かれます。以下の選択をおすすめします。</p>
+
+          <div class="sub-steps">
+            <div class="sub-step">
+              <div class="sub-num">1</div>
+              <div><strong>カラーテーマ</strong>：好みのテーマを選ぶ（Dark推奨）</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">2</div>
+              <div><strong>AIモード</strong>：「<strong>Review-driven development</strong>」を選ぶ（AIが提案、人間が確認する安全なモード）</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">3</div>
+              <div><strong>キーバインド</strong>：「<strong>Normal</strong>」を選ぶ（VS Codeと同じ操作感）</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">4</div>
+              <div><strong>拡張機能</strong>：「<strong>Recommended</strong>」を選ぶ（おすすめ拡張機能を自動インストール）</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">5</div>
+              <div><strong>Googleアカウントでログイン</strong>する（個人Gmailのみ対応）</div>
+            </div>
+          </div>
+
+          <div class="tip">
+            <div class="tip-icon">💡</div>
+            <p>VS CodeやCursorを使っていた場合は、設定のインポートを提案されます。引き継ぎたい場合は「Import from VS Code」などを選んでください。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>Claude Code 拡張機能をインストールする</h3>
+          <p>Antigravityを開いたら、左サイドバーにある「拡張機能」アイコン（四角が4つ並んだアイコン）をクリックします。</p>
+
+          <div class="sub-steps">
+            <div class="sub-step">
+              <div class="sub-num">1</div>
+              <div>左サイドバーの「拡張機能」アイコンをクリック</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">2</div>
+              <div>検索窓に <code>Claude Code</code> と入力</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">3</div>
+              <div>「<strong>Claude Code for VS Code</strong>」が表示される。<strong>ダウンロード数を確認する</strong>（数が極端に少ないものは偽物の可能性あり）</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">4</div>
+              <div>「<strong>インストール</strong>」をクリック</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">5</div>
+              <div>「発行元の <strong>Anthropic</strong> を信頼しますか？」と表示されたら「<strong>発行元を信頼してインストールする</strong>」を選択</div>
+            </div>
+          </div>
+
+          <div class="warning">
+            <div class="warn-icon">⚠️</div>
+            <p><strong>偽物に注意：</strong>拡張機能のインストール時は必ず発行元が「<strong>Anthropic</strong>」であることを確認してください。ダウンロード数が著しく少ないものは避けてください。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>Claude アカウントにログインする</h3>
+          <p>インストール完了後、Claude Codeを認証します。</p>
+
+          <div class="sub-steps">
+            <div class="sub-step">
+              <div class="sub-num">1</div>
+              <div>画面に表示される「<strong>Claude Code Open</strong>」ボタンをクリック（またはAntigravityを再起動）</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">2</div>
+              <div>「<strong>Claude AI Subscription</strong>」を選択してクリック</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">3</div>
+              <div>ブラウザが開き、claude.ai のログイン画面が表示される。Claudeアカウントでログインして認証を承認する</div>
+            </div>
+            <div class="sub-step">
+              <div class="sub-num">4</div>
+              <div>「認証が完了しました」と表示されたらAntigravityに戻る</div>
+            </div>
+          </div>
+
+          <div class="success">
+            <div class="success-icon">✅</div>
+            <p>チャット欄が表示されて入力できる状態になれば<strong>セットアップ完了</strong>です！さっそく「シンプルなToDoアプリを作って」など日本語で話しかけてみましょう。</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- How to use -->
+  <div class="section">
+    <div class="section-label">使い方のコツ</div>
+    <h2>最初の一歩</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num" style="background:#1e3a4a;color:#4fc3f7;font-size:14px;">💬</div>
+        <div class="step-body">
+          <h3>日本語でそのまま話しかけるだけ</h3>
+          <p>難しいコマンドは不要。やりたいことを日本語で伝えるだけでAIが実装を進めてくれます。</p>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+              チャット入力例
+            </div>
+            <pre><span class="str">「シンプルなToDoリストアプリをHTMLで作って」</span>
+<span class="str">「このコードのバグを直して」</span>
+<span class="str">「ボタンをクリックしたらアニメーションが動くようにして」</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background:#1e3a4a;color:#4fc3f7;font-size:14px;">👁️</div>
+        <div class="step-body">
+          <h3>AIが変更する前に確認できる</h3>
+          <p>「Review-driven development」モードでは、AIがコードを変更する前に内容を見て承認・却下できます。安心して使えます。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background:#1e3a4a;color:#4fc3f7;font-size:14px;">⚠️</div>
+        <div class="step-body">
+          <h3>やってはいけないこと</h3>
+          <p>セキュリティのため、以下は絶対に入力しないでください。</p>
+          <div class="warning">
+            <div class="warn-icon">🚫</div>
+            <p>パスワード・APIキー・クレジットカード番号などの<strong>機密情報はチャットに入力しない</strong>こと。AIとのやり取りがサーバーを経由するため、情報漏洩のリスクがあります。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Pricing -->
+  <div class="section">
+    <div class="section-label">料金プラン</div>
+    <h2>Antigravity と Claude のプラン</h2>
+
+    <p style="color:#aaa;margin-bottom:24px;">Antigravity本体は無料。Claude Codeの利用量に応じてClaudeのプランを選びましょう。</p>
+
+    <div class="plan-grid">
+      <div class="plan-card">
+        <div class="plan-name">Antigravity</div>
+        <div class="plan-price">無料</div>
+        <div class="plan-sub">パブリックプレビュー期間中</div>
+        <ul>
+          <li>Gemini 3 Pro 使い放題</li>
+          <li>エージェント機能フル利用可</li>
+          <li>MCP連携対応</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Claude 無料</div>
+        <div class="plan-price">$0</div>
+        <div class="plan-sub">/ 月</div>
+        <ul>
+          <li>利用量に制限あり</li>
+          <li>試しに使うならこちらから</li>
+        </ul>
+      </div>
+      <div class="plan-card recommend">
+        <div class="plan-badge">おすすめ</div>
+        <div class="plan-name">Claude Pro</div>
+        <div class="plan-price">$20</div>
+        <div class="plan-sub">/ 月</div>
+        <ul>
+          <li>制限が大幅に緩和</li>
+          <li>個人開発・副業に最適</li>
+          <li>優先アクセス</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Claude Max</div>
+        <div class="plan-price">$100〜</div>
+        <div class="plan-sub">/ 月</div>
+        <ul>
+          <li>ほぼ無制限に使える</li>
+          <li>ヘビーユーザー向け</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- FAQ -->
+  <div class="section">
+    <div class="section-label">よくある質問</div>
+    <h2>困ったときは</h2>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num" style="background:#333;color:#aaa;font-size:16px;">Q</div>
+        <div class="step-body">
+          <h3>Google Workspaceのアカウントでログインできない</h3>
+          <p>Antigravityは現在、個人のGmailアカウント（@gmail.com）のみ対応しています。会社のGoogle Workspaceアカウントでは使用できません。個人アカウントで作り直してください。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background:#333;color:#aaa;font-size:16px;">Q</div>
+        <div class="step-body">
+          <h3>Claude Code拡張機能が見つからない</h3>
+          <p>検索窓に <code>Claude Code for VS Code</code> と入力してください。発行元が「Anthropic」のものを選んでインストールしてください。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background:#333;color:#aaa;font-size:16px;">Q</div>
+        <div class="step-body">
+          <h3>認証後もログインできない・エラーが出る</h3>
+          <p>Antigravityを一度終了して再起動してみてください。それでも解決しない場合は、claude.ai でログイン状態を確認してから再度試してください。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background:#333;color:#aaa;font-size:16px;">Q</div>
+        <div class="step-body">
+          <h3>デフォルトのGeminiとClaudeはどちらがいい？</h3>
+          <p>複雑なコードの設計・推論・日本語の自然なやり取りには<strong>Claude</strong>が優れています。軽い修正や素早い補完には Gemini Flash も便利です。用途に応じて使い分けるのがおすすめです。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Antigravity × Claude Code Setup Guide &nbsp;|&nbsp; Powered by Google Antigravity &amp; Anthropic Claude
+</footer>
+
+</body>
+</html>
