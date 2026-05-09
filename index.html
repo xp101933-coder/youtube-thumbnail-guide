@@ -373,7 +373,7 @@
         <div class="step-num">1</div>
         <div class="step-body">
           <h3>ファイルをダウンロード（またはコピー）する</h3>
-          <p>このツールのファイル一式を任意のフォルダに配置します。フォルダ構成は以下のようになります。</p>
+          <p>このツールのファイル一式（zip）を受け取り、任意のフォルダに展開します。フォルダ構成は以下のようになります。</p>
           <div class="code-block">
             <div class="code-header">
               <div class="dot red"></div>
@@ -382,8 +382,8 @@
               フォルダ構成
             </div>
             <pre>MCP/
-├── <span class="key">.env</span>              <span class="comment">← APIキーを保存するファイル</span>
-├── <span class="key">.env.example</span>     <span class="comment">← 記入例（参考用）</span>
+├── <span class="key">setup.sh</span>         <span class="comment">← セットアップスクリプト（自動設定）</span>
+├── <span class="key">.env.example</span>     <span class="comment">← APIキーの記入例（参考用）</span>
 ├── <span class="key">config.json</span>       <span class="comment">← 設定ファイル</span>
 └── skills/
     └── youtube-thumbnail/
@@ -410,21 +410,31 @@
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h3>.env ファイルに API キーを設定する</h3>
-          <p>MCP フォルダの中にある <code>.env</code> ファイルをテキストエディタ（メモ帳など）で開き、APIキーを貼り付けます。</p>
+          <h3>セットアップスクリプトを実行する</h3>
+          <p>ターミナル（Mac の場合は「ターミナル.app」）を開き、MCP フォルダに移動してから <code>setup.sh</code> を実行します。APIキーを貼り付けると、Claude Code の設定が自動で完了します。</p>
           <div class="code-block">
             <div class="code-header">
               <div class="dot red"></div>
               <div class="dot yellow"></div>
               <div class="dot green"></div>
-              .env ファイルの内容
+              ターミナルで実行するコマンド
             </div>
-            <pre><span class="comment"># ↓ ここを自分のAPIキーに書き換える</span>
-<span class="key">GEMINI_API_KEY</span>=<span class="value">AIzaSyB◯◯◯◯◯◯◯◯◯◯◯◯◯◯◯◯◯</span></pre>
+            <pre><span class="comment"># MCP フォルダに移動（パスは実際の場所に合わせてください）</span>
+<span class="cmd">cd</span> ~/Downloads/MCP
+
+<span class="comment"># セットアップスクリプトを実行</span>
+<span class="cmd">bash</span> setup.sh</pre>
+          </div>
+          <div class="note">
+            <strong>実行すると…</strong><br>
+            1. Gemini API キーの入力を求められます → コピーした <code>AIzaSy...</code> を貼り付けて Enter<br>
+            2. <code>.env</code> ファイルが自動作成されます<br>
+            3. Claude Code の設定（<code>settings.json</code>）が自動更新されます<br>
+            4.「✨ セットアップ完了！」と表示されたら成功です
           </div>
           <div class="warning">
             <div class="warn-icon">⚠️</div>
-            <p><strong>APIキーは絶対に他人に見せないでください。</strong>このファイルを人に送ったり、SNSに投稿したりしないよう注意してください。<code>.env.example</code>（末尾が .example のファイル）は共有しても問題ありません。</p>
+            <p><strong>APIキーは絶対に他人に見せないでください。</strong>自動作成された <code>.env</code> ファイルを人に送ったりしないよう注意してください。<code>.env.example</code> は共有しても問題ありません。</p>
           </div>
         </div>
       </div>
