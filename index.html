@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube サムネイル自動生成ツール - 導入ガイド</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+      background: #0f0f0f;
+      color: #e8e8e8;
+      line-height: 1.8;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 80px 20px;
+      text-align: center;
+      border-bottom: 1px solid #222;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: #e8b84b;
+      color: #000;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 14px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: #e8b84b; }
+    .hero p {
+      font-size: 18px;
+      color: #aaa;
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+    .hero .flow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .hero .flow-item {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 8px 16px;
+      border-radius: 8px;
+    }
+    .hero .flow-arrow { color: #e8b84b; font-size: 18px; }
+
+    /* Container */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 60px 20px;
+    }
+
+    /* Section */
+    .section { margin-bottom: 64px; }
+    .section-label {
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #e8b84b;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .section h2 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 24px;
+    }
+
+    /* Steps */
+    .steps { display: flex; flex-direction: column; gap: 24px; }
+    .step {
+      display: flex;
+      gap: 20px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.2s;
+    }
+    .step:hover { border-color: #e8b84b44; }
+    .step-num {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      background: #e8b84b;
+      color: #000;
+      font-weight: 900;
+      font-size: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-body h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .step-body p { color: #aaa; font-size: 15px; }
+    .step-body .note {
+      margin-top: 12px;
+      background: #111;
+      border-left: 3px solid #e8b84b;
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    /* Code block */
+    .code-block {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+    .code-block .code-header {
+      background: #1e1e1e;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: #888;
+      border-bottom: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .code-block .code-header .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .code-block .code-header .dot.red { background: #ff5f57; }
+    .code-block .code-header .dot.yellow { background: #febc2e; }
+    .code-block .code-header .dot.green { background: #28c840; }
+    .code-block pre {
+      padding: 20px;
+      font-family: 'SF Mono', 'Menlo', monospace;
+      font-size: 14px;
+      color: #e8e8e8;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+    .code-block pre .comment { color: #6a9955; }
+    .code-block pre .key { color: #9cdcfe; }
+    .code-block pre .value { color: #ce9178; }
+    .code-block pre .cmd { color: #4ec9b0; }
+
+    /* Requirement cards */
+    .req-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .req-card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .req-card .icon { font-size: 32px; margin-bottom: 12px; }
+    .req-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .req-card p { font-size: 13px; color: #888; }
+    .req-card a { color: #e8b84b; text-decoration: none; }
+    .req-card a:hover { text-decoration: underline; }
+
+    /* Flow diagram */
+    .flow-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+    }
+    .flow-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 0 0 23px;
+    }
+    .flow-connector .line {
+      width: 2px;
+      flex: 1;
+      background: #2a2a2a;
+      min-height: 24px;
+    }
+    .flow-card {
+      flex: 1;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .flow-card .flow-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .flow-card .flow-text h4 { font-size: 15px; font-weight: 700; }
+    .flow-card .flow-text p { font-size: 13px; color: #888; margin-top: 2px; }
+
+    /* Tip box */
+    .tip {
+      background: #1a1f2e;
+      border: 1px solid #2a3a5e;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 24px 0;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .tip .tip-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+    .tip p { font-size: 14px; color: #aac; line-height: 1.7; }
+    .tip strong { color: #7ab; }
+
+    /* Warning box */
+    .warning {
+      background: #1f1a0e;
+      border: 1px solid #5e3a00;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 24px 0;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .warning .warn-icon { font-size: 22px; flex-shrink: 0; }
+    .warning p { font-size: 14px; color: #ccaa88; line-height: 1.7; }
+
+    /* Feature list */
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      color: #ccc;
+    }
+    .feature-list li::before {
+      content: '✓';
+      color: #e8b84b;
+      font-weight: bold;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid #1e1e1e;
+      margin: 48px 0;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: #444;
+      font-size: 13px;
+      border-top: 1px solid #1a1a1a;
+    }
+
+    /* Highlight inline */
+    code {
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-family: 'SF Mono', 'Menlo', monospace;
+      font-size: 13px;
+      color: #e8b84b;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="badge">SETUP GUIDE</div>
+  <h1>YouTube サムネイルを<br><span>AIが全自動で作成</span></h1>
+  <p>URLを貼るだけ。動画の内容を分析してクリック率の高いサムネイルを2パターン生成します。</p>
+  <div class="flow">
+    <div class="flow-item">YouTube URL を貼る</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item">コピー・配色を選ぶ</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-item">サムネイル 2枚 完成</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- What you can do -->
+  <div class="section">
+    <div class="section-label">このツールでできること</div>
+    <h2>わずか数分でプロ品質のサムネイルが完成</h2>
+    <ul class="feature-list">
+      <li>YouTube URLを貼るだけで動画内容を自動解析（Gemini AI使用）</li>
+      <li>クリック率が上がるメインコピー・サブコピーを3案ずつ提案</li>
+      <li>動画のトーンに合った配色を自動提案（暴露系・啓発系・ビジネス系など）</li>
+      <li>人物の特徴をテキストや写真から再現してサムネイルに反映</li>
+      <li>「7つの習慣」などの動画固有キーワードをラベルとして画像に追加</li>
+      <li>構図の違う2パターンを自動生成して比較できる</li>
+    </ul>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Requirements -->
+  <div class="section">
+    <div class="section-label">STEP 0</div>
+    <h2>事前に準備するもの</h2>
+    <div class="req-grid">
+      <div class="req-card">
+        <div class="icon">🤖</div>
+        <h3>Claude Code</h3>
+        <p>このツールを動かすAIアシスタントです。<br>
+          <a href="https://claude.ai/code" target="_blank">claude.ai/code</a> からインストール</p>
+      </div>
+      <div class="req-card">
+        <div class="icon">🔑</div>
+        <h3>Gemini API キー</h3>
+        <p>動画解析に使います。無料枠あり。<br>
+          <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> で取得</p>
+      </div>
+      <div class="req-card">
+        <div class="icon">🎨</div>
+        <h3>Adobe Firefly アカウント</h3>
+        <p>画像生成に使います。<br>
+          <a href="https://firefly.adobe.com" target="_blank">firefly.adobe.com</a> でログイン（要Adobeアカウント）</p>
+      </div>
+      <div class="req-card">
+        <div class="icon">🌐</div>
+        <h3>Claude in Chrome 拡張機能</h3>
+        <p>Claudeがブラウザを操作するのに必要です。Chrome拡張機能として追加してください。</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Setup steps -->
+  <div class="section">
+    <div class="section-label">STEP 1〜3</div>
+    <h2>セットアップ手順</h2>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>ファイルをダウンロード（またはコピー）する</h3>
+          <p>このツールのファイル一式を任意のフォルダに配置します。フォルダ構成は以下のようになります。</p>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="dot red"></div>
+              <div class="dot yellow"></div>
+              <div class="dot green"></div>
+              フォルダ構成
+            </div>
+            <pre>MCP/
+├── <span class="key">.env</span>              <span class="comment">← APIキーを保存するファイル</span>
+├── <span class="key">.env.example</span>     <span class="comment">← 記入例（参考用）</span>
+├── <span class="key">config.json</span>       <span class="comment">← 設定ファイル</span>
+└── skills/
+    └── youtube-thumbnail/
+        └── <span class="key">SKILL.md</span>  <span class="comment">← スキル定義ファイル</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>Gemini API キーを取得する</h3>
+          <p>Google AI Studio にアクセスし、無料で API キーを取得します。</p>
+          <div class="note">
+            <strong>手順：</strong><br>
+            1. <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#e8b84b;">aistudio.google.com/apikey</a> を開く<br>
+            2. Google アカウントでログイン<br>
+            3.「APIキーを作成」をクリック<br>
+            4. 表示された文字列（<code>AIzaSy...</code>）をコピーしておく
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>.env ファイルに API キーを設定する</h3>
+          <p>MCP フォルダの中にある <code>.env</code> ファイルをテキストエディタ（メモ帳など）で開き、APIキーを貼り付けます。</p>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="dot red"></div>
+              <div class="dot yellow"></div>
+              <div class="dot green"></div>
+              .env ファイルの内容
+            </div>
+            <pre><span class="comment"># ↓ ここを自分のAPIキーに書き換える</span>
+<span class="key">GEMINI_API_KEY</span>=<span class="value">AIzaSyB◯◯◯◯◯◯◯◯◯◯◯◯◯◯◯◯◯</span></pre>
+          </div>
+          <div class="warning">
+            <div class="warn-icon">⚠️</div>
+            <p><strong>APIキーは絶対に他人に見せないでください。</strong>このファイルを人に送ったり、SNSに投稿したりしないよう注意してください。<code>.env.example</code>（末尾が .example のファイル）は共有しても問題ありません。</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- How to use -->
+  <div class="section">
+    <div class="section-label">STEP 4</div>
+    <h2>使い方</h2>
+
+    <div class="flow-diagram">
+
+      <div class="flow-card">
+        <div class="flow-icon">💬</div>
+        <div class="flow-text">
+          <h4>Claude Code を開いて YouTube URL を送る</h4>
+          <p>「このURLのサムネイルを作って https://www.youtube.com/watch?v=xxxxx」と話しかけるだけ</p>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-icon">🔍</div>
+        <div class="flow-text">
+          <h4>AI が動画を自動解析する</h4>
+          <p>動画の内容・雰囲気・キーワードを自動で読み取ります（1〜2分かかります）</p>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-icon">✍️</div>
+        <div class="flow-text">
+          <h4>コピーを選ぶ</h4>
+          <p>メインコピー3案・サブコピー3案が提示されます。番号で選ぶか「4」で自由入力もできます</p>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-icon">🎨</div>
+        <div class="flow-text">
+          <h4>配色を選ぶ</h4>
+          <p>動画のトーンに合った配色案が3つ表示されます。番号を選んでください</p>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-icon">🧑</div>
+        <div class="flow-text">
+          <h4>人物を説明する（任意で写真も添付）</h4>
+          <p>「40代男性、白シャツ、真剣な表情」のように文章で説明します。見本写真があればパスを教えてください</p>
+        </div>
+      </div>
+
+      <div class="flow-card">
+        <div class="flow-icon">🖼️</div>
+        <div class="flow-text">
+          <h4>Firefly が自動でサムネイルを2枚生成</h4>
+          <p>構図の違う2パターンが生成されます。ブラウザで確認して好みの1枚をダウンロードしてください</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tip">
+      <div class="tip-icon">💡</div>
+      <p>Firefly での生成には <strong>Adobe アカウントへのログイン</strong> が必要です。初回は <a href="https://firefly.adobe.com" target="_blank" style="color:#7ab;">firefly.adobe.com</a> にあらかじめログインしておいてください。生成中にログイン画面が出た場合は、ログインしてから Claude に「続けて」と伝えてください。</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- FAQ -->
+  <div class="section">
+    <div class="section-label">よくある質問</div>
+    <h2>困ったときは</h2>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num" style="background:#333;color:#aaa;font-size:16px;">Q</div>
+        <div class="step-body">
+          <h3>「APIキーを設定してください」と表示された</h3>
+          <p><code>.env</code> ファイルの <code>GEMINI_API_KEY=</code> の右側が <code>your_gemini_api_key_here</code> のままになっています。自分のAPIキーに書き換えて保存してください。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background:#333;color:#aaa;font-size:16px;">Q</div>
+        <div class="step-body">
+          <h3>「Firefly にログインしてから続行してください」と表示された</h3>
+          <p>ブラウザで <a href="https://firefly.adobe.com" target="_blank" style="color:#e8b84b;">firefly.adobe.com</a> を開いてログインしてください。ログイン完了後に Claude に「続けて」と送ると再開します。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background:#333;color:#aaa;font-size:16px;">Q</div>
+        <div class="step-body">
+          <h3>画像に日本語テキストが出ない・文字化けする</h3>
+          <p>GPT Image 2 モデルが選択されているか確認してください。Firefly の左側パネル「モデル」で「GPT Image 2」を選び直してから Claude に「再生成して」と送ってください。</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background:#333;color:#aaa;font-size:16px;">Q</div>
+        <div class="step-body">
+          <h3>動画を解析できなかった</h3>
+          <p>URLが正しいか確認してください。限定公開・非公開の動画は解析できません。また、極端に短い動画（15秒未満）は解析精度が下がる場合があります。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  YouTube Thumbnail Auto Generator &nbsp;|&nbsp; Powered by Gemini API &amp; Adobe Firefly (GPT Image 2)
+</footer>
+
+</body>
+</html>
